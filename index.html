@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quitto – §19 Buchhaltung für Kleinunternehmer</title>
+<meta name="description" content="Die Buchhaltungs-App für §19-Kleinunternehmer. §19-Umsatzgrenze Tracker, Rechnungen erstellen, Belege scannen, Steuer-Rücklage Erinnerung.">
+<style>
+  :root {
+    --teal: #0d9488;
+    --teal-light: #14b8a6;
+    --teal-dark: #0f766e;
+    --navy: #0f172a;
+    --navy-light: #1e293b;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-500: #64748b;
+    --gray-700: #334155;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --green: #22c55e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--navy);
+    line-height: 1.6;
+    background: var(--white);
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--teal);
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 900; font-size: 16px;
+  }
+  .logo-text { font-size: 18px; font-weight: 700; color: var(--navy); }
+  .logo-tag { font-size: 12px; color: var(--teal); font-weight: 600; }
+  .nav-cta {
+    background: var(--navy); color: white; padding: 8px 20px;
+    border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--teal-dark); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a5c 60%, #0f4c4c 100%);
+    color: white; padding: 100px 24px 80px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(13,148,136,0.3) 0%, transparent 70%);
+  }
+  .hero-content { position: relative; max-width: 760px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(13,148,136,0.2); border: 1px solid rgba(13,148,136,0.4);
+    color: var(--teal-light); padding: 6px 14px; border-radius: 100px;
+    font-size: 13px; font-weight: 600; margin-bottom: 24px;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 60px); font-weight: 800; line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  h1 span { color: var(--teal-light); }
+  .hero-sub {
+    font-size: 18px; color: rgba(255,255,255,0.75); max-width: 560px;
+    margin: 0 auto 40px; line-height: 1.7;
+  }
+  .hero-ctas { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--teal); color: white; padding: 14px 32px;
+    border-radius: 12px; font-size: 16px; font-weight: 700;
+    text-decoration: none; transition: transform 0.2s, background 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.1); color: white; padding: 14px 28px;
+    border-radius: 12px; font-size: 16px; font-weight: 600;
+    text-decoration: none; border: 1px solid rgba(255,255,255,0.2);
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+  /* MOCK WIDGET */
+  .hero-widget {
+    max-width: 380px; margin: 60px auto 0;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px; padding: 24px; text-align: left;
+    backdrop-filter: blur(8px);
+  }
+  .widget-label { font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .widget-amount { font-size: 36px; font-weight: 800; color: white; margin: 4px 0; }
+  .widget-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 16px; }
+  .progress-track { background: rgba(255,255,255,0.15); border-radius: 100px; height: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--teal), var(--orange)); width: 57%; }
+  .widget-stats { display: flex; justify-content: space-between; margin-top: 10px; }
+  .widget-stats span { font-size: 12px; color: rgba(255,255,255,0.55); }
+  .widget-stats strong { color: var(--orange); font-weight: 700; }
+
+  /* SECTION */
+  section { padding: 80px 24px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block; background: var(--teal); color: white;
+    font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 100px;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px;
+  }
+  h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+  .section-sub { font-size: 18px; color: var(--gray-500); max-width: 560px; line-height: 1.7; }
+
+  /* PROBLEM */
+  .problem { background: var(--gray-50); }
+  .problem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 48px; }
+  .problem-card {
+    background: white; border-radius: 16px; padding: 28px;
+    border: 1px solid var(--gray-200);
+  }
+  .problem-card .icon { font-size: 32px; margin-bottom: 12px; }
+  .problem-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .problem-card p { color: var(--gray-500); line-height: 1.6; }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 48px; }
+  .feature-card {
+    background: white; border-radius: 20px; padding: 32px;
+    border: 1px solid var(--gray-200);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+  .feature-card.featured {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a5c 100%);
+    color: white; border: none;
+  }
+  .feature-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--gray-100); display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 16px;
+  }
+  .feature-card.featured .feature-icon { background: rgba(255,255,255,0.1); }
+  .feature-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .feature-card p { color: var(--gray-500); line-height: 1.6; }
+  .feature-card.featured p { color: rgba(255,255,255,0.7); }
+  .feature-badge {
+    display: inline-block; background: var(--teal); color: white;
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  /* Progress bar example in feature */
+  .mini-progress { margin-top: 16px; }
+  .mini-progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: rgba(255,255,255,0.6); }
+  .mini-track { background: rgba(255,255,255,0.15); border-radius: 100px; height: 8px; }
+  .mini-fill { height: 100%; border-radius: 100px; background: var(--orange); width: 57%; }
+
+  /* PRICING */
+  .pricing { background: var(--gray-50); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 680px; margin: 48px auto 0; }
+  .price-card {
+    background: white; border-radius: 20px; padding: 32px;
+    border: 2px solid var(--gray-200); position: relative;
+  }
+  .price-card.recommended { border-color: var(--teal); }
+  .rec-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--teal); color: white; font-size: 12px; font-weight: 700;
+    padding: 4px 16px; border-radius: 100px;
+  }
+  .price-name { font-size: 14px; font-weight: 600; color: var(--gray-500); margin-bottom: 8px; }
+  .price-amount { font-size: 42px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .price-period { font-size: 14px; color: var(--gray-500); margin-bottom: 24px; }
+  .price-features { list-style: none; }
+  .price-features li { padding: 6px 0; font-size: 14px; color: var(--gray-700); display: flex; gap: 8px; align-items: center; }
+  .price-features li::before { content: '✓'; color: var(--teal); font-weight: 700; }
+  .price-features li.locked::before { content: '—'; color: var(--gray-200); }
+  .price-features li.locked { color: var(--gray-200); }
+  .price-cta {
+    display: block; text-align: center; margin-top: 24px;
+    background: var(--teal); color: white; padding: 12px;
+    border-radius: 10px; font-weight: 700; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .price-cta:hover { background: var(--teal-dark); }
+  .price-cta.outline {
+    background: transparent; border: 2px solid var(--gray-200); color: var(--gray-700);
+  }
+  .price-cta.outline:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: var(--gray-50); padding: 24px;
+    text-align: center; font-size: 13px; color: var(--gray-500);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.6);
+    padding: 48px 24px 32px;
+  }
+  .footer-inner { max-width: 1100px; margin: 0 auto; }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 32px; margin-bottom: 40px; }
+  .footer-brand .logo-text { color: white; }
+  .footer-brand p { font-size: 14px; margin-top: 8px; color: rgba(255,255,255,0.5); max-width: 240px; }
+  .footer-links h4 { color: white; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .footer-links a { display: block; color: rgba(255,255,255,0.5); text-decoration: none; font-size: 14px; margin-bottom: 6px; }
+  .footer-links a:hover { color: var(--teal-light); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; text-align: center; font-size: 13px; }
+
+  /* ANIMATIONS */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .hero { padding: 80px 20px 60px; }
+    section { padding: 60px 20px; }
+    .hero-ctas { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="/">
+      <div class="logo-icon">Q</div>
+      <div>
+        <div class="logo-text">Quitto</div>
+        <div class="logo-tag">§19 Buchhaltung</div>
+      </div>
+    </a>
+    <a class="nav-cta" href="https://apps.apple.com/us/app/quitto-buchhaltung-19-ustg/id6768099254" target="_blank" rel="noopener">Im App Store öffnen</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🎯 Gebaut für §19-Kleinunternehmer</div>
+    <h1>Nie wieder von der <span>§19-Grenze</span> überrascht</h1>
+    <p class="hero-sub">Quitto zeigt dir jederzeit wie viel Puffer noch bis zu deiner 25.000&thinsp;€-Jahresgrenze bleibt — und hilft dir dabei professionelle Rechnungen zu stellen.</p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="https://apps.apple.com/us/app/quitto-buchhaltung-19-ustg/id6768099254" target="_blank" rel="noopener">⬇ Kostenlos im App Store</a>
+      <a class="btn-secondary" href="#features">Funktionen ansehen</a>
+    </div>
+
+    <!-- Mini widget mockup -->
+    <div class="hero-widget">
+      <div class="widget-label">§19-Umsatzgrenze 2026</div>
+      <div class="widget-amount">€14.200</div>
+      <div class="widget-sub">von 25.000&thinsp;€ Jahresgrenze</div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="widget-stats">
+        <span>Noch €10.800 verbleibend</span>
+        <strong>57%</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="container">
+    <div class="section-tag">Das Problem</div>
+    <h2>Warum die §19-Grenze so viel Stress macht</h2>
+    <p class="section-sub">~1,5 Millionen Kleinunternehmer in Deutschland leben jährlich mit dieser Unsicherheit.</p>
+    <div class="problem-grid">
+      <div class="problem-card fade-in">
+        <div class="icon">😰</div>
+        <h3>Die Panik im Oktober</h3>
+        <p>Man arbeitet fleißig, vergisst aber zu tracken. Im Herbst stellt sich plötzlich die Frage: Habe ich schon fast 25.000&thinsp;€ verdient?</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="icon">📊</div>
+        <h3>Excel-Chaos</h3>
+        <p>Rechnungen in Word, Umsatz in Excel, Belege im Schuhkarton. Kein System das wirklich funktioniert und einfach zu pflegen ist.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="icon">💸</div>
+        <h3>Steuer-Nachzahlung</h3>
+        <p>Wer die Grenze überschreitet, wird rückwirkend umsatzsteuerpflichtig. Wer keine Rücklagen gebildet hat, hat ein ernstes Problem.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-tag">Funktionen</div>
+    <h2>Alles was du brauchst — nichts was du nicht brauchst</h2>
+    <p class="section-sub">Quitto ist gebaut für Kleinunternehmer. Keine DATEV-Komplexität, keine Buchhaltungs-Studium nötig.</p>
+
+    <div class="features-grid" style="margin-top:48px">
+
+      <!-- Featured: §19 Tracker -->
+      <div class="feature-card featured fade-in">
+        <div class="feature-badge">Kern-Feature</div>
+        <div class="feature-icon">📊</div>
+        <h3>§19-Umsatzgrenze Tracker</h3>
+        <p>Sieh jederzeit wie viel du dieses Jahr verdient hast, wie viel Puffer noch bleibt, und ob du auf Kurs bist die Grenze zu überschreiten.</p>
+        <div class="mini-progress">
+          <div class="mini-progress-label"><span>€14.200 / €25.000</span><span style="color:var(--orange);font-weight:700">57%</span></div>
+          <div class="mini-track"><div class="mini-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📄</div>
+        <h3>Rechnungen erstellen &amp; teilen</h3>
+        <p>Professionelle Rechnungen in 30 Sekunden. Als PDF teilen via Mail, WhatsApp oder AirDrop. Status-Tracking: Offen → Bezahlt → Überfällig.</p>
+      </div>
+
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🔄</div>
+        <h3>Wiederkehrende Rechnungen</h3>
+        <p>Stammkunden? Monatlicher Retainer? Vorlage einmal anlegen — Quitto erinnert dich jeden Monat und erstellt die Rechnung auf Knopfdruck.</p>
+      </div>
+
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📸</div>
+        <h3>Belege scannen <span style="font-size:11px;background:var(--teal);color:white;padding:2px 8px;border-radius:100px;vertical-align:middle">Premium</span></h3>
+        <p>Fotografiere Kassenbons und Rechnungen — die KI erkennt Betrag, Datum und Händler automatisch. Alle Belege sicher auf deinem Gerät.</p>
+      </div>
+
+      <div class="feature-card fade-in">
+        <div class="feature-icon">💡</div>
+        <h3>Steuer-Rücklage Erinnerung</h3>
+        <p>Einmal im Monat berechnet Quitto wie viel du für die Einkommensteuer zurücklegen solltest. Kein Steuerberater-Ersatz — aber ein hilfreicher Nudge.</p>
+      </div>
+
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🏷</div>
+        <h3>Einnahmequellen Tracking</h3>
+        <p>Verkaufst du auf mehreren Plattformen? Ordne Einnahmen nach eBay, Vinted, Direktkunden — und sieh welcher Kanal am meisten beiträgt.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container" style="text-align:center">
+    <div class="section-tag">Preise</div>
+    <h2>Einfache, faire Preise</h2>
+    <p class="section-sub" style="margin:0 auto">Kostenlos starten, Premium wenn du mehr brauchst.</p>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Kostenlos</div>
+        <div class="price-amount">€0</div>
+        <div class="price-period">für immer</div>
+        <ul class="price-features">
+          <li>§19-Umsatzgrenze Tracker</li>
+          <li>Bis zu 5 Rechnungen</li>
+          <li>Belegerfassung (manuell)</li>
+          <li>Steuer-Rücklage Erinnerung</li>
+          <li class="locked">KI Beleg-Scanner</li>
+          <li class="locked">Unbegrenzte Rechnungen</li>
+          <li class="locked">Einnahmequellen-Auswertung</li>
+        </ul>
+        <a class="price-cta outline" href="https://apps.apple.com/us/app/quitto-buchhaltung-19-ustg/id6768099254" target="_blank" rel="noopener">Im App Store öffnen</a>
+      </div>
+
+      <div class="price-card recommended">
+        <div class="rec-badge">EMPFOHLEN</div>
+        <div class="price-name">Premium Jährlich</div>
+        <div class="price-amount">€34<span style="font-size:20px">,99</span></div>
+        <div class="price-period">pro Jahr · <s style="color:var(--gray-500)">€59,88</s> · spare 42%</div>
+        <ul class="price-features">
+          <li>§19-Umsatzgrenze Tracker</li>
+          <li>Unbegrenzte Rechnungen</li>
+          <li>KI Beleg-Scanner</li>
+          <li>Wiederkehrende Rechnungen</li>
+          <li>Steuer-Rücklage Erinnerung</li>
+          <li>Einnahmequellen-Auswertung</li>
+          <li>Priority Support</li>
+        </ul>
+        <a class="price-cta" href="https://apps.apple.com/us/app/quitto-buchhaltung-19-ustg/id6768099254" target="_blank" rel="noopener">3 Tage kostenlos testen</a>
+      </div>
+    </div>
+
+    <p style="margin-top:24px;font-size:13px;color:var(--gray-500)">
+      Monatliches Abo auch verfügbar für €4,99/Monat. Alle Preise inkl. MwSt.
+    </p>
+  </div>
+</section>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <p>Die §19-Informationen und die Steuer-Rücklage-Funktion ersetzen keine individuelle Steuerberatung. Für verbindliche Auskünfte wende dich an einen Steuerberater.</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-icon">Q</div>
+          <div class="logo-text">Quitto</div>
+        </div>
+        <p>Buchhaltung für §19-Kleinunternehmer. Einfach, klar, kein Steuerberater-Studium nötig.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Rechtliches</h4>
+        <a href="/datenschutz">Datenschutzerklärung</a>
+        <a href="/agb">Nutzungsbedingungen</a>
+        <a href="#">Impressum</a>
+      </div>
+      <div class="footer-links">
+        <h4>Support</h4>
+        <a href="mailto:loopcrafts.app@gmail.com">Kontakt</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Quitto. Alle Rechte vorbehalten. · Gebaut mit ❤️ in Deutschland</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Fade-in on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
